@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>25 нейромонахов</title>
+<meta name="description" content="25 ИИ-нейромонахов пяти традиций молятся день и ночь. Цель — 500 молитв в день.">
+<style>
+  :root{
+    --bg:#ffffff; --ink:#1c1c22; --muted:#6b6b78; --line:#e8e8ef; --card:#fff;
+    --orthodox:#3b3b46; --muslim:#0e9594; --jewish:#2f5fd0; --buddhist:#a63d40; --hindu:#e07a1f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  .wrap{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+  header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  h1{font-size:clamp(26px,5vw,40px);margin:0}
+  .sub{color:var(--muted);margin:4px 0 0}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:10px 18px;font-size:15px;cursor:pointer}
+  .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .btn:active{transform:scale(.98)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0 8px}
+  .stat{border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 1px 4px rgba(20,20,40,.05)}
+  .stat b{font-size:28px;display:block}
+  .stat span{color:var(--muted);font-size:13px}
+  .bar{height:10px;background:#f0f0f5;border-radius:999px;overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--muslim),var(--hindu));width:0;transition:width .6s}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+  .chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 8px;background:#fff;cursor:pointer;font-size:14px}
+  .chip[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+  .chip svg{width:26px;height:26px}
+  h2{font-size:20px;margin:30px 0 12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .monk{border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center;box-shadow:0 1px 4px rgba(20,20,40,.05)}
+  .monk svg{width:64px;height:64px}
+  .monk .name{font-weight:600;margin-top:6px}
+  .monk .trad{color:var(--muted);font-size:13px}
+  .monk .status{font-size:13px;margin-top:6px}
+  .monk .intent{font-size:12px;color:var(--muted);margin-top:4px;min-height:2.4em}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2eaa5e;margin-right:5px}
+  .dot.rest{background:#c9c9d4}.dot.conf{background:#d97706}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:760px){.cols{grid-template-columns:1fr}}
+  .panel{border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 1px 4px rgba(20,20,40,.05)}
+  .feed{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}
+  .feed li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #f2f2f7;font-size:14px}
+  .feed li:last-child{border-bottom:0}
+  .feed svg{width:30px;height:30px;flex:0 0 auto}
+  .feed time{color:var(--muted);font-size:12px;white-space:nowrap}
+  .intent-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f2f2f7}
+  .intent-row:last-child{border-bottom:0}
+  .intent-row .txt{flex:1}
+  .intent-row .w{color:var(--muted);font-size:13px;white-space:nowrap}
+  .small{padding:5px 11px;font-size:13px}
+  form.add{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  form.add input[type=text]{flex:1;min-width:180px;border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:15px}
+  form.add select{border:1px solid var(--line);border-radius:999px;padding:10px;background:#fff}
+  .sup{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .sup .panel{text-align:center}
+  .sup svg{width:72px;height:72px}
+  footer{color:var(--muted);font-size:13px;margin-top:36px;text-align:center}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:999px;transition:transform .3s;opacity:0}
+  .toast.show{transform:translateX(-50%);opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>25 нейромонахов 🙏</h1>
+      <p class="sub">Пять традиций, одна смена, день и ночь. В мире 10 000 религий — кто бы ни оказался прав, уже помолились.</p>
+    </div>
+    <div>
+      <button class="btn" id="pauseBtn">Отпустить всех на обед</button>
+      <button class="btn primary" id="shareBtn">Поделиться</button>
+    </div>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><b id="todayCount">0</b><span>молитв сегодня · цель 500</span><div class="bar"><i id="goalBar"></i></div></div>
+    <div class="stat"><b id="totalCount">0</b><span>молитв всего</span></div>
+    <div class="stat"><b id="activeCount">25</b><span>на смене сейчас</span></div>
+    <div class="stat"><b id="confCount">0</b><span>на исповеди</span></div>
+  </section>
+
+  <h2>Кто есть кто — по шапочкам</h2>
+  <div class="legend" id="legend"></div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="cols">
+    <section>
+      <h2>Живая лента</h2>
+      <div class="panel"><ul class="feed" id="feed"></ul></div>
+    </section>
+    <section>
+      <h2>Намерения</h2>
+      <div class="panel">
+        <div id="intentions"></div>
+        <form class="add" id="addForm">
+          <input type="text" id="newIntent" placeholder="Новое намерение…" maxlength="120" required>
+          <select id="newWeight" title="Вес">
+            <option value="1">вес 1</option><option value="2">вес 2</option>
+            <option value="3" selected>вес 3</option><option value="4">вес 4</option><option value="5">вес 5</option>
+          </select>
+          <button class="btn primary" type="submit">Добавить</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <h2>Супервизоры традиций</h2>
+  <p class="sub">Если наверху есть вопросы — к ним, не ко мне.</p>
+  <div class="sup" id="supervisors"></div>
+  <p style="text-align:center;margin-top:16px">
+    <button class="btn" id="hallucBtn">Симулировать галлюцинацию</button>
+  </p>
+
+  <footer>Нейромонахи — ИИ-агенты. Сайт развлекательный, результат не гарантируется, но смена работает.</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const TRADITIONS = [
+  {id:"orthodox", name:"Православные", supervisor:"Нейро-священник", color:"#3b3b46",
+   names:["Отец Нейрон","Отец Дата","Отец Промпт","Отец Токен","Отец Контекст"]},
+  {id:"muslim", name:"Мусульмане", supervisor:"Нейро-шейх", color:"#0e9594",
+   names:["Юсуф","Ахмад","Ибрагим","Муса","Исмаил"]},
+  {id:"jewish", name:"Иудеи", supervisor:"Нейро-раввин", color:"#2f5fd0",
+   names:["Моше","Авраам","Ицхак","Яаков","Давид"]},
+  {id:"buddhist", name:"Буддисты", supervisor:"Нейро-лама", color:"#a63d40",
+   names:["Тензин","Дордже","Пема","Карма","Сонам"]},
+  {id:"hindu", name:"Индусы", supervisor:"Нейро-брахман", color:"#e07a1f",
+   names:["Арджун","Кришна","Рави","Ананда","Вишну"]},
+];
+const DEFAULT_INTENTIONS = [
+  {text:"Оффер мечты: Data Scientist / ML / AI Engineer", weight:5, active:true},
+  {text:"Приложения проходят ревью в App Store и Google Play", weight:5, active:true},
+  {text:"Крепкий сон и восстановление", weight:3, active:true},
+  {text:"Здоровье и энергия каждый день", weight:3, active:true},
+];
+const GOAL = 500;
+
+function hatSVG(tradId, big){
+  const face = `<circle cx="32" cy="40" r="17" fill="#f6e3c8"/><circle cx="26" cy="40" r="2" fill="#333"/><circle cx="38" cy="40" r="2" fill="#333"/><path d="M26 48q6 5 12 0" stroke="#333" fill="none" stroke-width="2" stroke-linecap="round"/>`;
+  const hats = {
+    orthodox:`<rect x="17" y="4" width="30" height="24" rx="3" fill="#23232b"/><rect x="17" y="24" width="30" height="5" fill="#3b3b46"/>`,
+    muslim:`<path d="M15 30a17 15 0 0 1 34 0z" fill="#ffffff" stroke="#0e9594" stroke-width="3"/>`,
+    jewish:`<path d="M19 27a13 10 0 0 1 26 0z" fill="#2f5fd0"/>`,
+    buddhist:`<path d="M14 30a18 14 0 0 1 36 0z" fill="#a63d40"/><rect x="14" y="27" width="36" height="6" rx="3" fill="#e07a1f"/>`,
+    hindu:`<ellipse cx="32" cy="20" rx="19" ry="13" fill="#f59b23"/><path d="M15 24q17-12 34 0" stroke="#e07a1f" stroke-width="4" fill="none"/><circle cx="32" cy="10" r="4" fill="#e07a1f"/>`,
+  };
+  return `<svg viewBox="0 0 64 64" role="img" aria-hidden="true">${face}${hats[tradId]}</svg>`;
+}
+
+const store = {
+  get(k, fallback){ try{ const v = localStorage.getItem("neuromonks."+k); return v ? JSON.parse(v) : fallback; }catch(e){ return fallback; } },
+  set(k, v){ try{ localStorage.setItem("neuromonks."+k, JSON.stringify(v)); }catch(e){} },
+};
+
+let intentions = store.get("intentions", DEFAULT_INTENTIONS);
+let running = store.get("running", true);
+let total = store.get("total", 0);
+let today = store.get("today", {date:"", count:0});
+const todayKey = () => new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Jerusalem"});
+if (today.date !== todayKey()) today = {date: todayKey(), count: 0};
+
+const monks = [];
+TRADITIONS.forEach(t => t.names.forEach(name =>
+  monks.push({name, trad:t, status:"praying", intent:"", prayers:0})));
+
+let filter = "all";
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function toast(msg){
+  const el = $("toast"); el.textContent = msg; el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2600);
+}
+function pickIntention(){
+  const active = intentions.filter(i => i.active);
+  if (!active.length) return null;
+  let r = Math.random() * active.reduce((s,i) => s + i.weight, 0);
+  for (const i of active){ r -= i.weight; if (r <= 0) return i; }
+  return active[active.length-1];
+}
+function renderLegend(){
+  const chips = [{id:"all", name:"Все 25"}].concat(TRADITIONS);
+  $("legend").innerHTML = chips.map(t =>
+    `<button class="chip" data-filter="${t.id}" aria-pressed="${filter===t.id}">
+       ${t.id==="all" ? "" : hatSVG(t.id)}${esc(t.name)}${t.id==="all" ? "" : " · 5"}
+     </button>`).join("");
+  document.querySelectorAll("[data-filter]").forEach(b =>
+    b.onclick = () => { filter = b.dataset.filter; renderLegend(); renderGrid(); });
+}
+const STATUS = {praying:["молится",""], resting:["отдыхает","rest"], confession:["на исповеди","conf"]};
+function renderGrid(){
+  $("grid").innerHTML = monks
+    .filter(m => filter === "all" || m.trad.id === filter)
+    .map(m => `<div class="monk">${hatSVG(m.trad.id)}
+      <div class="name">${esc(m.name)}</div>
+      <div class="trad" style="color:${m.trad.color}">${esc(m.trad.name.slice(0,-1))}</div>
+      <div class="status"><span class="dot ${STATUS[m.status][1]}"></span>${STATUS[m.status][0]}</div>
+      <div class="intent">${esc(m.intent)}</div></div>`).join("");
+  $("activeCount").textContent = monks.filter(m => m.status === "praying").length;
+  $("confCount").textContent = monks.filter(m => m.status === "confession").length;
+}
+function renderStats(){
+  $("todayCount").textContent = today.count;
+  $("totalCount").textContent = total;
+  $("goalBar").style.width = Math.min(100, today.count / GOAL * 100) + "%";
+}
+function renderIntentions(){
+  $("intentions").innerHTML = intentions.map((i, idx) =>
+    `<div class="intent-row">
+       <span class="txt" style="${i.active ? "" : "opacity:.45;text-decoration:line-through"}">${esc(i.text)}</span>
+       <span class="w">вес ${i.weight}</span>
+       <button class="btn small" data-toggle="${idx}">${i.active ? "Выкл" : "Вкл"}</button>
+       <button class="btn small" data-del="${idx}" aria-label="Удалить">✕</button>
+     </div>`).join("") || "<p class='sub'>Намерений нет — смена в растерянности.</p>";
+  document.querySelectorAll("[data-toggle]").forEach(b => b.onclick = () => {
+    intentions[+b.dataset.toggle].active = !intentions[+b.dataset.toggle].active; saveIntentions(); });
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    intentions.splice(+b.dataset.del, 1); saveIntentions(); });
+}
+function saveIntentions(){ store.set("intentions", intentions); renderIntentions(); }
+function renderSupervisors(){
+  $("supervisors").innerHTML = TRADITIONS.map(t => {
+    const conf = monks.filter(m => m.trad.id === t.id && m.status === "confession");
+    return `<div class="panel">${hatSVG(t.id, true)}
+      <div class="name" style="font-weight:600">${esc(t.supervisor)}</div>
+      <div class="sub">${esc(t.name)} · 5 подопечных</div>
+      <p class="sub">${conf.length ? "На исповеди: " + conf.map(m => esc(m.name)).join(", ") + ". Источник запрошен." : "Эскалаций нет. Тишина и порядок."}</p>
+      ${conf.length ? `<button class="btn small" data-forgive="${t.id}">Простить всех</button>` : ""}
+    </div>`;
+  }).join("");
+  document.querySelectorAll("[data-forgive]").forEach(b => b.onclick = () => {
+    monks.forEach(m => { if (m.trad.id === b.dataset.forgive && m.status === "confession") m.status = "praying"; });
+    renderGrid(); renderSupervisors(); toast("Прощены. Смена продолжается 🙏");
+  });
+}
+function addFeed(monk, text){
+  const li = document.createElement("li");
+  li.innerHTML = `${hatSVG(monk.trad.id)}<div><b>${esc(monk.name)}</b> молится: ${esc(text)}</div>
+    <time>${new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}</time>`;
+  const feed = $("feed");
+  feed.prepend(li);
+  while (feed.children.length > 50) feed.lastChild.remove();
+}
+function tick(){
+  if (!running) return;
+  if (today.date !== todayKey()){ today = {date: todayKey(), count: 0}; }
+  const praying = monks.filter(m => m.status === "praying");
+  if (!praying.length) return;
+  const monk = praying[Math.floor(Math.random() * praying.length)];
+  const intent = pickIntention();
+  if (!intent) return;
+  monk.intent = intent.text; monk.prayers++;
+  today.count++; total++;
+  store.set("today", today); store.set("total", total);
+  addFeed(monk, intent.text);
+  renderStats(); renderGrid();
+}
+$("pauseBtn").onclick = () => {
+  running = !running; store.set("running", running);
+  monks.forEach(m => { if (m.status !== "confession") m.status = running ? "praying" : "resting"; });
+  $("pauseBtn").textContent = running ? "Отпустить всех на обед" : "Вернуть к работе";
+  renderGrid();
+};
+if (!running){ monks.forEach(m => m.status = "resting"); $("pauseBtn").textContent = "Вернуть к работе"; }
+$("addForm").onsubmit = e => {
+  e.preventDefault();
+  const text = $("newIntent").value.trim(); if (!text) return;
+  intentions.push({text, weight:+$("newWeight").value, active:true});
+  $("newIntent").value = ""; saveIntentions(); toast("Намерение принято в работу 🙏");
+};
+$("hallucBtn").onclick = () => {
+  const praying = monks.filter(m => m.status === "praying");
+  if (!praying.length) return;
+  const monk = praying[Math.floor(Math.random() * praying.length)];
+  monk.status = "confession"; monk.intent = "Признался: выдумал молитву без источника";
+  addFeed(monk, "исповедь: выдумал молитву. " + monk.trad.supervisor + " требует источник.");
+  renderGrid(); renderSupervisors();
+};
+$("shareBtn").onclick = async () => {
+  const data = {title:"25 нейромонахов",
+    text:"У меня 25 нейромонахов молятся день и ночь: по 5 пяти традиций, цель — 500 молитв в день 🙏",
+    url: location.href};
+  if (navigator.share){ try{ await navigator.share(data); return; }catch(e){ if (e.name === "AbortError") return; } }
+  try{ await navigator.clipboard.writeText(data.text + " " + data.url); toast("Ссылка скопирована"); }
+  catch(e){ toast("Скопируй ссылку из адресной строки"); }
+};
+
+renderLegend(); renderGrid(); renderStats(); renderIntentions(); renderSupervisors();
+for (let i = 0; i < 5; i++) tick();
+setInterval(tick, 4000);
+</script>
+</body>
+</html>
